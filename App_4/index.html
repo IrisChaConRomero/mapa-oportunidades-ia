@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapa de Oportunidades con IA</title>
+  <meta name="description" content="Descubre y publica oportunidades de negocio detectadas con IA en ciudades de todo el mundo." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;0,14..32,800;0,14..32,900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- CANVAS BACKGROUND -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-orb">🗺️</div>
+        <div>
+          <h1 class="logo-title">Mapa de Oportunidades</h1>
+          <p class="logo-subtitle">Powered by Inteligencia Artificial</p>
+        </div>
+      </div>
+      <button id="btn-open-modal" class="btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Publicar Oportunidad
+      </button>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge">
+        <span class="pulse-dot"></span>
+        Base de datos global · Actualización en tiempo real
+      </div>
+      <h2 class="hero-heading">Detecta la próxima gran<br/><span class="hero-gradient">oportunidad de negocio</span></h2>
+      <p class="hero-sub">Una comunidad que mapea problemas reales en ciudades del mundo y propone cómo la IA puede resolverlos.</p>
+      <div class="stats-row">
+        <div class="stat-pill">
+          <strong id="count-total">0</strong>
+          <span>oportunidades</span>
+        </div>
+        <div class="stat-pill">
+          <strong id="count-countries">0</strong>
+          <span>países</span>
+        </div>
+        <div class="stat-pill">
+          <strong id="count-cities">0</strong>
+          <span>ciudades</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FILTERS -->
+  <section class="filters-section">
+    <div class="filters-inner">
+      <div class="filter-group">
+        <div class="filter-input-wrap">
+          <svg class="filter-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="filter-city" placeholder="Filtrar por ciudad…" />
+        </div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-input-wrap">
+          <svg class="filter-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5 8 12 8 12s8-7 8-12a8 8 0 0 0-8-8z"/></svg>
+          <input type="text" id="filter-country" placeholder="Filtrar por país…" />
+        </div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-input-wrap select-wrap">
+          <svg class="filter-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+          <select id="filter-category">
+            <option value="">Todas las categorías</option>
+            <option value="Salud">🏥 Salud</option>
+            <option value="Educación">📚 Educación</option>
+            <option value="Transporte">🚌 Transporte</option>
+            <option value="Alimentación">🍎 Alimentación</option>
+            <option value="Medio Ambiente">🌿 Medio Ambiente</option>
+            <option value="Finanzas">💰 Finanzas</option>
+            <option value="Retail">🛍️ Retail</option>
+            <option value="Turismo">✈️ Turismo</option>
+            <option value="Tecnología">💻 Tecnología</option>
+            <option value="Otro">🔧 Otro</option>
+          </select>
+        </div>
+      </div>
+      <button id="btn-clear-filters" class="btn-ghost">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        Limpiar
+      </button>
+    </div>
+  </section>
+
+  <!-- MAIN GRID -->
+  <main class="main-content">
+    <div id="loading-state" class="loading-state">
+      <div class="loader-ring"></div>
+      <p>Cargando oportunidades…</p>
+    </div>
+    <div id="empty-state" class="empty-state hidden">
+      <div class="empty-icon-wrap">🔍</div>
+      <h3>Sin resultados</h3>
+      <p>No encontramos oportunidades con esos filtros.<br/>Prueba a cambiar los criterios de búsqueda.</p>
+    </div>
+    <div id="opportunities-grid" class="opportunities-grid"></div>
+  </main>
+
+  <!-- MODAL -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <div class="modal-glow"></div>
+      <div class="modal-header">
+        <div>
+          <h2 id="modal-title">Nueva Oportunidad</h2>
+          <p class="modal-subtitle">Comparte lo que has detectado en tu ciudad</p>
+        </div>
+        <button id="btn-close-modal" class="btn-close" aria-label="Cerrar modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <form id="opportunity-form" class="modal-form" novalidate>
+        <div class="form-group full">
+          <label for="f-name">Nombre de la oportunidad</label>
+          <input type="text" id="f-name" placeholder="Ej: Diagnóstico médico rápido con IA" autocomplete="off" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="f-city">Ciudad</label>
+            <input type="text" id="f-city" placeholder="Ej: Barcelona" autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label for="f-country">País</label>
+            <input type="text" id="f-country" placeholder="Ej: España" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="form-group full">
+          <label for="f-problem">Problema detectado</label>
+          <textarea id="f-problem" rows="3" placeholder="¿Qué problema real existe en esa ciudad?"></textarea>
+        </div>
+
+        <div class="form-group full">
+          <label for="f-ai-solution">
+            <span class="label-badge">🤖 IA</span>
+            Solución con Inteligencia Artificial
+          </label>
+          <textarea id="f-ai-solution" rows="3" placeholder="¿Cómo puede la IA resolverlo de forma práctica?"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="f-category">Categoría</label>
+            <select id="f-category">
+              <option value="">Selecciona…</option>
+              <option value="Salud">🏥 Salud</option>
+              <option value="Educación">📚 Educación</option>
+              <option value="Transporte">🚌 Transporte</option>
+              <option value="Alimentación">🍎 Alimentación</option>
+              <option value="Medio Ambiente">🌿 Medio Ambiente</option>
+              <option value="Finanzas">💰 Finanzas</option>
+              <option value="Retail">🛍️ Retail</option>
+              <option value="Turismo">✈️ Turismo</option>
+              <option value="Tecnología">💻 Tecnología</option>
+              <option value="Otro">🔧 Otro</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="f-potential">Potencial de negocio</label>
+            <select id="f-potential">
+              <option value="">Selecciona…</option>
+              <option value="🔥 Alto">🔥 Alto</option>
+              <option value="⚡ Medio">⚡ Medio</option>
+              <option value="🌱 Emergente">🌱 Emergente</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="form-error" class="form-error hidden"></div>
+
+        <button type="submit" id="btn-submit" class="btn-submit">
+          <span id="btn-submit-text">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            Publicar Oportunidad
+          </span>
+          <span id="btn-submit-loading" class="hidden">
+            <span class="btn-spinner"></span>
+            Publicando…
+          </span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- LIKES BUBBLE -->
+  <div id="likes-bubble" class="likes-bubble" title="Total de likes en la comunidad">
+    <div class="likes-bubble-inner">
+      <span class="likes-bubble-icon">❤️</span>
+      <div class="likes-bubble-info">
+        <span id="likes-bubble-count">0</span>
+        <span class="likes-bubble-label">likes</span>
+      </div>
+    </div>
+    <div class="likes-bubble-ring"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden" role="alert" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
